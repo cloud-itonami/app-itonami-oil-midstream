@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-oil-midstream
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.oilmidstreamactordeclaration.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-oil-midstream")
+  (:iri-base "https://itonami.cloud/ns/oil-midstream-actor-declaration#")
+
+  (class :oil-midstream-actor-declaration/ActorManifest
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/manifestId)
+    (:required [:oil-midstream-actor-declaration/manifestId :oil-midstream-actor-declaration/actorName :oil-midstream-actor-declaration/segmentDeclaration :oil-midstream-actor-declaration/manifestSizeBytes :oil-midstream-actor-declaration/lastSnapshotTimestamp :oil-midstream-actor-declaration/isExecutor])
+    (:invariant "effectCount must be 0 whenever gatePassed is false; no effect may be emitted without all requiredAttestationCount attestations being present")
+    (:meaning "Invariant enforcer that blocks all effect emission unless exactly 7 attestations are present and verified."))
+
+  (class :oil-midstream-actor-declaration/AttestationRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/attestationId)
+    (:required [:oil-midstream-actor-declaration/attestationId :oil-midstream-actor-declaration/attestationType :oil-midstream-actor-declaration/issuerDid :oil-midstream-actor-declaration/issuedAt :oil-midstream-actor-declaration/isVerified :oil-midstream-actor-declaration/decisionId])
+    (:invariant "isExecutor must always be false; a snapshot records what would be written but never performs the write itself.")
+    (:meaning "Immutable point-in-time capture of the actor manifest; explicitly not an executor per ADR-0001."))
+
+  (class :oil-midstream-actor-declaration/PipelineSegment
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/segmentId)
+    (:required [:oil-midstream-actor-declaration/segmentId :oil-midstream-actor-declaration/segmentName :oil-midstream-actor-declaration/segmentOrder :oil-midstream-actor-declaration/hasLiveData :oil-midstream-actor-declaration/coverageActorName :oil-midstream-actor-declaration/manifestId :oil-midstream-actor-declaration/didId])
+    (:invariant "hasLiveData must be false for descriptor-only actors; coverage is a declaration, not a data feed.")
+    (:meaning "Declares which pipeline segment an actor is responsible for among the 6 oil-* actors."))
+
+  (class :oil-midstream-actor-declaration/GateDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/decisionId)
+    (:required [:oil-midstream-actor-declaration/decisionId :oil-midstream-actor-declaration/requiredAttestationCount :oil-midstream-actor-declaration/presentAttestationCount :oil-midstream-actor-declaration/gatePassed :oil-midstream-actor-declaration/evaluatedAt :oil-midstream-actor-declaration/effectCount])
+    (:invariant "isDnsResolvable may differ between the two names for the same actor; resolution is attempted per-name, not per-actor.")
+    (:meaning "Tracks that an actor may have two names, only one of which is DNS-resolvable."))
+
+  (class :oil-midstream-actor-declaration/CellPlan
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/planId)
+    (:required [:oil-midstream-actor-declaration/planId :oil-midstream-actor-declaration/targetNamespace :oil-midstream-actor-declaration/plannedEffectCount :oil-midstream-actor-declaration/isExecuted :oil-midstream-actor-declaration/generatedAt :oil-midstream-actor-declaration/decisionId])
+    (:invariant "isExecuted must always be false; the executor that would carry out :effects is not present in this repository.")
+    (:meaning "Enforces the boundary between planning and execution — cell-plan returns data, not effects."))
+
+  (class :oil-midstream-actor-declaration/DidDocument
+    (:extends [:kotoba/Resource])
+    (:implements [:oil-midstream-actor-declaration/DomainGovernedArtifact])
+    (:primary-key :oil-midstream-actor-declaration/didId)
+    (:required [:oil-midstream-actor-declaration/didId :oil-midstream-actor-declaration/didDocumentSizeBytes :oil-midstream-actor-declaration/isDnsResolvable :oil-midstream-actor-declaration/verificationMethodCount :oil-midstream-actor-declaration/publishedAt :oil-midstream-actor-declaration/manifestId])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "The Decentralized Identifier document published at .well-known/did.json for this actor."))
+
+  (relation :oil-midstream-actor-declaration/declaresSegment
+    (:from :oil-midstream-actor-declaration/ActorManifest)
+    (:to :oil-midstream-actor-declaration/PipelineSegment)
+    (:foreign-key :oil-midstream-actor-declaration/manifestId))
+
+  (relation :oil-midstream-actor-declaration/requiresAttestation
+    (:from :oil-midstream-actor-declaration/GateDecision)
+    (:to :oil-midstream-actor-declaration/AttestationRecord)
+    (:foreign-key :oil-midstream-actor-declaration/decisionId))
+
+  (relation :oil-midstream-actor-declaration/gatesCellPlan
+    (:from :oil-midstream-actor-declaration/GateDecision)
+    (:to :oil-midstream-actor-declaration/CellPlan)
+    (:foreign-key :oil-midstream-actor-declaration/decisionId))
+
+  (relation :oil-midstream-actor-declaration/identifiesActor
+    (:from :oil-midstream-actor-declaration/ActorManifest)
+    (:to :oil-midstream-actor-declaration/DidDocument)
+    (:foreign-key :oil-midstream-actor-declaration/manifestId))
+
+  (relation :oil-midstream-actor-declaration/coversSegment
+    (:from :oil-midstream-actor-declaration/DidDocument)
+    (:to :oil-midstream-actor-declaration/PipelineSegment)
+    (:foreign-key :oil-midstream-actor-declaration/didId))
+
+  (action :oil-midstream-actor-declaration/snapshot-manifest
+    (:target :oil-midstream-actor-declaration/ActorManifest)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking."))
+
+  (action :oil-midstream-actor-declaration/verify-attestation
+    (:target :oil-midstream-actor-declaration/AttestationRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Cryptographically verify a single attestation record and update its verified status."))
+
+  (action :oil-midstream-actor-declaration/evaluate-gate
+    (:target :oil-midstream-actor-declaration/GateDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Run the deny-by-default gate check: count present attestations against the required 7 and record the decision."))
+
+  (action :oil-midstream-actor-declaration/generate-cell-plan
+    (:target :oil-midstream-actor-declaration/CellPlan)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Produce a cell-plan describing what would be written and where, without executing any writes."))
+
+  (action :oil-midstream-actor-declaration/register-did-document
+    (:target :oil-midstream-actor-declaration/DidDocument)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register or update the DID document associated with this actor's identity."))
+
+)

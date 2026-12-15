@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-oil-midstream-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiOilMidstream",
+  "ontologySha256": "1490bd1ae0531e7d5fbabc13dc794c6ff266aef46d729365d5876391ce113b06",
+  "ontologyMetadataSha256": "42e272dc84e41a650cdceb5e1333b77ccf9c14efb1590290e18232f34a0c4165",
+  "sdkTreeSha256": "7da7cef3a05b2a313e7cd96acf864545dbd74cc021b2daf427aa58d958a7cf97",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "feba78e17d64e541b94278f90d3a51cebdf5017ff15c451d6f32d57a43973607"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "1e33c7e8223328b10a917af5a7bd7db648260e03ff8fce3f8e72dbc975172ad4"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "7451e440482b998c3269727f6715eb8651a79def9d6fbba894844d861eb5fcfd"
+    },
+    {
+      "path": "sdk/ontology/actions/evaluateGate.ts",
+      "sha256": "fede604d2e8542c396544cf1804ff1802e101430a77af8389cde79ec7bb95e36"
+    },
+    {
+      "path": "sdk/ontology/actions/generateCellPlan.ts",
+      "sha256": "033a1292cfe57b540cf34b10da6f85b565f93d0372144d8bc735eaf90a21dd39"
+    },
+    {
+      "path": "sdk/ontology/actions/registerDidDocument.ts",
+      "sha256": "5d2f3e7e87deb5ce50ae8dda32b04ae23de9b7e38df266aad2743b892aa85b54"
+    },
+    {
+      "path": "sdk/ontology/actions/snapshotManifest.ts",
+      "sha256": "ec7533fb5c76b74284fcfaf464dd059ebc37448800f1d7bddd03048eb6be6c66"
+    },
+    {
+      "path": "sdk/ontology/actions/verifyAttestation.ts",
+      "sha256": "e0418ceb5df62225e01f929af48a55d5d5f10f2b1ea34c7418e9fc0ab13acd5f"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "32a0612f222c03a6069f7452664adf0fdba1a55164ef0e8760b89cb1b04bf011"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "15251ca98fa9979370e36fcedeafbb822248c6592ef87aff25be8a5394eaddf5"
+    },
+    {
+      "path": "sdk/ontology/objects/ActorManifest.ts",
+      "sha256": "2f2a74af5ef934d0bd08e6103b39dad353e3419cbb59b755765f03802fb2faf2"
+    },
+    {
+      "path": "sdk/ontology/objects/AttestationRecord.ts",
+      "sha256": "4bc9cc4d36a6838f5843e706c3f0805a60d95ee4b957098fac2c88cdc4697c16"
+    },
+    {
+      "path": "sdk/ontology/objects/CellPlan.ts",
+      "sha256": "ac4cf27356a3244f42441bf94cc418a9e890a46d09d8834dd5eef1d68a16f787"
+    },
+    {
+      "path": "sdk/ontology/objects/DidDocument.ts",
+      "sha256": "087ea95010d8adf7746cd597eba92b6d58977d39b27a18f834bcbda4d3a8d1f7"
+    },
+    {
+      "path": "sdk/ontology/objects/GateDecision.ts",
+      "sha256": "e96daf1f99fb0de662fcbb047b7a999d7819e04d7f2d603e7c8d360c9a78a792"
+    },
+    {
+      "path": "sdk/ontology/objects/PipelineSegment.ts",
+      "sha256": "98c864656a091f84034805815cfd98cb1107c0b126d5fd585a738adda1f58777"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
