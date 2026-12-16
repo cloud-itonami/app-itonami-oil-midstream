@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ActorManifest } from './ActorManifest.js';
-import type { DidDocument } from './DidDocument.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,32 +17,45 @@ import type {
 
 export namespace PipelineSegment {
   export type PropertyKeys =
-    | 'coverageActorName'
+    | 'canonicalTargetId'
+    | 'capacityBblPerDay'
+    | 'coverageLevel'
     | 'createdAt'
-    | 'didId'
+    | 'declaredTimestamp'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'hasLiveData'
-    | 'manifestId'
-    | 'segmentId'
-    | 'segmentName'
-    | 'segmentOrder'
+    | 'isActive'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'segmentType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly coveredBy: $SingleLinkAccessor<DidDocument>;
-    readonly declaringManifest: $SingleLinkAccessor<ActorManifest>;
+    readonly manifestRecord: $SingleLinkAccessor<ActorManifest>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CoverageActorName'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly coverageActorName: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CapacityBblPerDay'
+     */
+    readonly capacityBblPerDay: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CoverageLevel'
+     */
+    readonly coverageLevel: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -53,15 +65,21 @@ export namespace PipelineSegment {
     /**
      *   property status: active
      *
-     *   display name: 'DidId'
+     *   display name: 'DeclaredTimestamp'
      */
-    readonly didId: $PropType['string'] | undefined;
+    readonly declaredTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -77,33 +95,27 @@ export namespace PipelineSegment {
     /**
      *   property status: active
      *
-     *   display name: 'HasLiveData'
+     *   display name: 'IsActive'
      */
-    readonly hasLiveData: $PropType['boolean'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ManifestId'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly manifestId: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SegmentId'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly segmentId: $PropType['string'];
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SegmentName'
+     *   display name: 'SegmentType'
      */
-    readonly segmentName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'SegmentOrder'
-     */
-    readonly segmentOrder: $PropType['integer'] | undefined;
+    readonly segmentType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,16 +149,16 @@ export interface PipelineSegment extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'PipelineSegment';
-  primaryKeyApiName: 'segmentId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: PipelineSegment.ObjectSet;
     props: PipelineSegment.Props;
     linksType: PipelineSegment.Links;
     strictProps: PipelineSegment.StrictProps;
-    requiredProps: 'segmentId';
+    requiredProps: 'entityId';
     apiName: 'PipelineSegment';
-    description: 'A named segment of the oil supply chain (upstream, midstream, refining, trading, shipping, distribution) that an actor may declare coverage for.';
+    description: 'Declaration of a midstream pipeline segment (trunk pipeline, storage terminal, or inter-terminal flow) covered by this actor.';
     displayName: 'Pipeline Segment';
     icon: {
       type: 'blueprint';
@@ -155,25 +167,36 @@ export interface PipelineSegment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      coveredBy: $ObjectMetadata.Link<DidDocument, false>;
-      declaringManifest: $ObjectMetadata.Link<ActorManifest, false>;
+      manifestRecord: $ObjectMetadata.Link<ActorManifest, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'segmentId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'CoverageActorName'
+       *   display name: 'CanonicalTargetId'
        */
-      coverageActorName: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CapacityBblPerDay'
+       */
+      capacityBblPerDay: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CoverageLevel'
+       */
+      coverageLevel: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +206,21 @@ export interface PipelineSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DidId'
+       *   display name: 'DeclaredTimestamp'
        */
-      didId: $PropertyDef<'string', 'nullable', 'single'>;
+      declaredTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -207,33 +236,27 @@ export interface PipelineSegment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'HasLiveData'
+       *   display name: 'IsActive'
        */
-      hasLiveData: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ManifestId'
+       *   display name: 'OntologyVerificationState'
        */
-      manifestId: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SegmentId'
+       *   display name: 'RepositoryAnchorId'
        */
-      segmentId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SegmentName'
+       *   display name: 'SegmentType'
        */
-      segmentName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'SegmentOrder'
-       */
-      segmentOrder: $PropertyDef<'integer', 'nullable', 'single'>;
+      segmentType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -249,7 +272,7 @@ export interface PipelineSegment extends $ObjectTypeDefinition {
     };
     rid: 'ri.PipelineSegment';
     status: 'ACTIVE';
-    titleProperty: 'segmentId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -259,7 +282,7 @@ export const PipelineSegment = {
   type: 'object',
   apiName: 'PipelineSegment',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'segmentId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.PipelineSegment',

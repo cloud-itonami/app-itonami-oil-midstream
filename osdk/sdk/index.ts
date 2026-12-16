@@ -16,6 +16,8 @@ export {
   CellPlan,
   DidDocument,
   GateDecision,
+  RepositoryAnchor,
+  SekaiShushuDomain,
   PipelineSegment,
 } from './ontology/objects.js';
 export * as $Objects from './ontology/objects.js';

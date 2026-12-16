@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { GateDecision } from './GateDecision.js';
+import type { ActorManifest } from './ActorManifest.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,24 +17,31 @@ import type {
 
 export namespace CellPlan {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
-    | 'generatedAt'
+    | 'generatedTimestamp'
     | 'governanceStatus'
-    | 'isExecuted'
-    | 'planId'
-    | 'plannedEffectCount'
-    | 'targetNamespace'
+    | 'ontologyVerificationState'
+    | 'operationCount'
+    | 'planDigest'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly gatingDecision: $SingleLinkAccessor<GateDecision>;
+    readonly sourceManifests: ActorManifest.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -44,15 +51,15 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
-     */
-    readonly decisionId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'EgressPermitted'
      */
     readonly egressPermitted: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -62,9 +69,9 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'GeneratedAt'
+     *   display name: 'GeneratedTimestamp'
      */
-    readonly generatedAt: $PropType['timestamp'] | undefined;
+    readonly generatedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -74,27 +81,27 @@ export namespace CellPlan {
     /**
      *   property status: active
      *
-     *   display name: 'IsExecuted'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isExecuted: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlanId'
+     *   display name: 'OperationCount'
      */
-    readonly planId: $PropType['string'];
+    readonly operationCount: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'PlannedEffectCount'
+     *   display name: 'PlanDigest'
      */
-    readonly plannedEffectCount: $PropType['integer'] | undefined;
+    readonly planDigest: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'TargetNamespace'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly targetNamespace: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +135,16 @@ export interface CellPlan extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'CellPlan';
-  primaryKeyApiName: 'planId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: CellPlan.ObjectSet;
     props: CellPlan.Props;
     linksType: CellPlan.Links;
     strictProps: CellPlan.StrictProps;
-    requiredProps: 'planId';
+    requiredProps: 'entityId';
     apiName: 'CellPlan';
-    description: 'The plan returned by cell-plan describing what would be written and where — a plan, not an execution.';
+    description: 'A declarative plan describing what would be written if effects were permitted — not an executor, only a plan.';
     displayName: 'Cell Plan';
     icon: {
       type: 'blueprint';
@@ -146,18 +153,24 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      gatingDecision: $ObjectMetadata.Link<GateDecision, false>;
+      sourceManifests: $ObjectMetadata.Link<ActorManifest, true>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'planId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -167,15 +180,15 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
-       */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'EgressPermitted'
        */
       egressPermitted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,9 +198,9 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'GeneratedAt'
+       *   display name: 'GeneratedTimestamp'
        */
-      generatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      generatedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -197,27 +210,27 @@ export interface CellPlan extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsExecuted'
+       *   display name: 'OntologyVerificationState'
        */
-      isExecuted: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlanId'
+       *   display name: 'OperationCount'
        */
-      planId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      operationCount: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'PlannedEffectCount'
+       *   display name: 'PlanDigest'
        */
-      plannedEffectCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      planDigest: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'TargetNamespace'
+       *   display name: 'RepositoryAnchorId'
        */
-      targetNamespace: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -233,7 +246,7 @@ export interface CellPlan extends $ObjectTypeDefinition {
     };
     rid: 'ri.CellPlan';
     status: 'ACTIVE';
-    titleProperty: 'planId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +256,7 @@ export const CellPlan = {
   type: 'object',
   apiName: 'CellPlan',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'planId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.CellPlan',

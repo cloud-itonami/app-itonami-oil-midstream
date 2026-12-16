@@ -11,23 +11,29 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace evaluateGate {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    attestationCount: {
+      displayName: 'AttestationCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    decisionId: {
-      displayName: 'DecisionId';
+    decisionOutcome: {
+      displayName: 'DecisionOutcome';
       multiplicity: false;
       nullable: false;
       type: 'string';
-    };
-    effectCount: {
-      displayName: 'EffectCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -35,8 +41,14 @@ export namespace evaluateGate {
       nullable: false;
       type: 'boolean';
     };
-    evaluatedAt: {
-      displayName: 'EvaluatedAt';
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    evaluationTimestamp: {
+      displayName: 'EvaluationTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
@@ -47,26 +59,26 @@ export namespace evaluateGate {
       nullable: false;
       type: 'string';
     };
-    gatePassed: {
-      displayName: 'GatePassed';
-      multiplicity: false;
-      nullable: false;
-      type: 'boolean';
-    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    presentAttestationCount: {
-      displayName: 'PresentAttestationCount';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
-    requiredAttestationCount: {
-      displayName: 'RequiredAttestationCount';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    requiredCount: {
+      displayName: 'RequiredCount';
       multiplicity: false;
       nullable: false;
       type: 'integer';
@@ -86,28 +98,32 @@ export namespace evaluateGate {
   };
 
   /**
-   * Run the deny-by-default gate check: count present attestations against the required 7 and record the decision.
+   * Runs the murakumo deny-by-default gate logic and produces a GateDecision record.
    */
   export interface Params {
+    readonly attestationCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly decisionId: ActionParam.PrimitiveType<'string'>;
-
-    readonly effectCount?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly decisionOutcome: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly evaluatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
+    readonly evaluationTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
-    readonly gatePassed: ActionParam.PrimitiveType<'boolean'>;
-
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly presentAttestationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly requiredAttestationCount: ActionParam.PrimitiveType<'integer'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly requiredCount: ActionParam.PrimitiveType<'integer'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +133,7 @@ export namespace evaluateGate {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Run the deny-by-default gate check: count present attestations against the required 7 and record the decision.
+     * Runs the murakumo deny-by-default gate logic and produces a GateDecision record.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: evaluateGate.Params,
@@ -132,29 +148,31 @@ export namespace evaluateGate {
 }
 
 /**
- * Run the deny-by-default gate check: count present attestations against the required 7 and record the decision.
+ * Runs the murakumo deny-by-default gate logic and produces a GateDecision record.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"integer">} attestationCount
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} decisionId
- * @param {ActionParam.PrimitiveType<"integer">} [effectCount]
+ * @param {ActionParam.PrimitiveType<"string">} decisionOutcome
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [evaluatedAt]
+ * @param {ActionParam.PrimitiveType<"string">} entityId
+ * @param {ActionParam.PrimitiveType<"timestamp">} [evaluationTimestamp]
  * @param {ActionParam.PrimitiveType<"string">} executionMode
- * @param {ActionParam.PrimitiveType<"boolean">} gatePassed
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"integer">} presentAttestationCount
- * @param {ActionParam.PrimitiveType<"integer">} requiredAttestationCount
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"integer">} requiredCount
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface evaluateGate extends ActionDefinition<evaluateGate.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'evaluateGate';
-    description: 'Run the deny-by-default gate check: count present attestations against the required 7 and record the decision.';
+    description: 'Runs the murakumo deny-by-default gate logic and produces a GateDecision record.';
     displayName: 'Evaluate Gate';
     modifiedEntities: {
       GateDecision: {
