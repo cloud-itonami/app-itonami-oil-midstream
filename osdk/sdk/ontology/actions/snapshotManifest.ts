@@ -11,10 +11,16 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace snapshotManifest {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    actorName: {
-      displayName: 'ActorName';
+    actorId: {
+      displayName: 'ActorId';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -29,6 +35,12 @@ export namespace snapshotManifest {
       nullable: false;
       type: 'boolean';
     };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
     executionMode: {
       displayName: 'ExecutionMode';
       multiplicity: false;
@@ -41,20 +53,14 @@ export namespace snapshotManifest {
       nullable: false;
       type: 'string';
     };
-    isExecutor: {
-      displayName: 'IsExecutor';
+    isCurrent: {
+      displayName: 'IsCurrent';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
     };
-    lastSnapshotTimestamp: {
-      displayName: 'LastSnapshotTimestamp';
-      multiplicity: false;
-      nullable: true;
-      type: 'timestamp';
-    };
-    manifestId: {
-      displayName: 'ManifestId';
+    manifestDigest: {
+      displayName: 'ManifestDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,11 +71,23 @@ export namespace snapshotManifest {
       nullable: false;
       type: 'integer';
     };
-    segmentDeclaration: {
-      displayName: 'SegmentDeclaration';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    snapshotTimestamp: {
+      displayName: 'SnapshotTimestamp';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,28 +104,34 @@ export namespace snapshotManifest {
   };
 
   /**
-   * Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking.
+   * Captures a point-in-time snapshot of the actor-manifest.jsonld descriptor.
    */
   export interface Params {
-    readonly actorName: ActionParam.PrimitiveType<'string'>;
+    readonly actorId: ActionParam.PrimitiveType<'string'>;
+
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
+
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isExecutor?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isCurrent?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly lastSnapshotTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
-
-    readonly manifestId: ActionParam.PrimitiveType<'string'>;
+    readonly manifestDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly manifestSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
-    readonly segmentDeclaration: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly snapshotTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace snapshotManifest {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking.
+     * Captures a point-in-time snapshot of the actor-manifest.jsonld descriptor.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: snapshotManifest.Params,
@@ -132,30 +156,33 @@ export namespace snapshotManifest {
 }
 
 /**
- * Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking.
+ * Captures a point-in-time snapshot of the actor-manifest.jsonld descriptor.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} actorName
+ * @param {ActionParam.PrimitiveType<"string">} actorId
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isExecutor]
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastSnapshotTimestamp]
- * @param {ActionParam.PrimitiveType<"string">} manifestId
+ * @param {ActionParam.PrimitiveType<"boolean">} [isCurrent]
+ * @param {ActionParam.PrimitiveType<"string">} manifestDigest
  * @param {ActionParam.PrimitiveType<"integer">} manifestSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} segmentDeclaration
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [snapshotTimestamp]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface snapshotManifest extends ActionDefinition<snapshotManifest.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'snapshotManifest';
-    description: 'Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking.';
-    displayName: 'Snapshot Manifest';
+    description: 'Captures a point-in-time snapshot of the actor-manifest.jsonld descriptor.';
+    displayName: 'Snapshot Actor Manifest';
     modifiedEntities: {
       ActorManifest: {
         created: true;

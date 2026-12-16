@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-oil-midstream under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,118 +128,24 @@ export const objActorManifest = defineObject({
   apiName: "ActorManifest",
   displayName: "Actor Manifest",
   pluralDisplayName: "Actor Manifests",
-  description: "The JSON-LD descriptor that declares what the oil-midstream actor is, what it requires, and which pipeline segments it covers.",
-  primaryKeyPropertyApiName: "manifestId",
-  titlePropertyApiName: "manifestId",
+  description: "JSON-LD descriptor declaring what the midstream actor names itself, what it requires, and which pipeline segments it covers.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    manifestId: str(),
-    actorName: str(),
-    segmentDeclaration: str(),
+    entityId: str(),
+    actorId: str(),
+    manifestDigest: str(),
     manifestSizeBytes: int(),
-    lastSnapshotTimestamp: ts(),
-    isExecutor: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objAttestationRecord = defineObject({
-  apiName: "AttestationRecord",
-  displayName: "Attestation Record",
-  pluralDisplayName: "Attestation Records",
-  description: "A single attestation that must be present for the deny-by-default gate to allow any effect emission.",
-  primaryKeyPropertyApiName: "attestationId",
-  titlePropertyApiName: "attestationId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    attestationId: str(),
-    attestationType: str(),
-    issuerDid: str(),
-    issuedAt: ts(),
-    isVerified: bool(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objPipelineSegment = defineObject({
-  apiName: "PipelineSegment",
-  displayName: "Pipeline Segment",
-  pluralDisplayName: "Pipeline Segments",
-  description: "A named segment of the oil supply chain (upstream, midstream, refining, trading, shipping, distribution) that an actor may declare coverage for.",
-  primaryKeyPropertyApiName: "segmentId",
-  titlePropertyApiName: "segmentId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    segmentId: str(),
-    segmentName: str(),
-    segmentOrder: int(),
-    hasLiveData: bool(),
-    coverageActorName: str(),
-    manifestId: str(),
-    didId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objGateDecision = defineObject({
-  apiName: "GateDecision",
-  displayName: "Gate Decision",
-  pluralDisplayName: "Gate Decisions",
-  description: "The outcome of the murakumo.kotoba deny-by-default gate — whether all required attestations are present and effects may be emitted.",
-  primaryKeyPropertyApiName: "decisionId",
-  titlePropertyApiName: "decisionId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    decisionId: str(),
-    requiredAttestationCount: int(),
-    presentAttestationCount: int(),
-    gatePassed: bool(),
-    evaluatedAt: ts(),
-    effectCount: int(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCellPlan = defineObject({
-  apiName: "CellPlan",
-  displayName: "Cell Plan",
-  pluralDisplayName: "Cell Plans",
-  description: "The plan returned by cell-plan describing what would be written and where — a plan, not an execution.",
-  primaryKeyPropertyApiName: "planId",
-  titlePropertyApiName: "planId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    planId: str(),
-    targetNamespace: str(),
-    plannedEffectCount: int(),
-    isExecuted: bool(),
-    generatedAt: ts(),
-    decisionId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    snapshotTimestamp: ts(),
+    isCurrent: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -205,97 +155,136 @@ export const objDidDocument = defineObject({
   apiName: "DidDocument",
   displayName: "DID Document",
   pluralDisplayName: "DID Documents",
-  description: "The Decentralized Identifier document published at .well-known/did.json for this actor.",
-  primaryKeyPropertyApiName: "didId",
-  titlePropertyApiName: "didId",
+  description: "Decentralized Identifier document published at .well-known/did.json for actor identity resolution.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
-    didId: str(),
-    didDocumentSizeBytes: int(),
-    isDnsResolvable: bool(),
+    entityId: str(),
+    didValue: str(),
     verificationMethodCount: int(),
-    publishedAt: ts(),
-    manifestId: str(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    documentDigest: str(),
+    registeredTimestamp: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkDeclaresSegment = defineLink({
-  apiName: "declaresSegment",
-  one: {
-    object: objActorManifest,
-    metadata: {
-      apiName: "declaredSegments",
-      displayName: "declaredSegments",
-      pluralDisplayName: "declaredSegments",
-      visibility: "NORMAL",
-    },
+export const objAttestationRecord = defineObject({
+  apiName: "AttestationRecord",
+  displayName: "Attestation Record",
+  pluralDisplayName: "Attestation Records",
+  description: "One of the seven required attestations that must be present before any gate decision permits effects.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    attestationType: str(),
+    issuerDid: str(),
+    issuedTimestamp: ts(),
+    expiresTimestamp: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objPipelineSegment,
-    metadata: {
-      apiName: "declaringManifest",
-      displayName: "declaringManifest",
-      pluralDisplayName: "declaringManifest",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "manifestId",
 });
 
-export const linkRequiresAttestation = defineLink({
-  apiName: "requiresAttestation",
-  one: {
-    object: objGateDecision,
-    metadata: {
-      apiName: "requiredAttestations",
-      displayName: "requiredAttestations",
-      pluralDisplayName: "requiredAttestations",
-      visibility: "NORMAL",
-    },
+export const objGateDecision = defineObject({
+  apiName: "GateDecision",
+  displayName: "Gate Decision",
+  pluralDisplayName: "Gate Decisions",
+  description: "Outcome of the murakumo deny-by-default gate — permits or blocks effects based on attestation completeness.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    decisionOutcome: str(),
+    attestationCount: int(),
+    requiredCount: int(),
+    evaluationTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objAttestationRecord,
-    metadata: {
-      apiName: "requiredByDecision",
-      displayName: "requiredByDecision",
-      pluralDisplayName: "requiredByDecision",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "decisionId",
 });
 
-export const linkGatesCellPlan = defineLink({
-  apiName: "gatesCellPlan",
-  one: {
-    object: objGateDecision,
-    metadata: {
-      apiName: "gatedPlans",
-      displayName: "gatedPlans",
-      pluralDisplayName: "gatedPlans",
-      visibility: "NORMAL",
-    },
+export const objCellPlan = defineObject({
+  apiName: "CellPlan",
+  displayName: "Cell Plan",
+  pluralDisplayName: "Cell Plans",
+  description: "A declarative plan describing what would be written if effects were permitted — not an executor, only a plan.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    planDigest: str(),
+    operationCount: int(),
+    generatedTimestamp: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
   },
-  toMany: {
-    object: objCellPlan,
-    metadata: {
-      apiName: "gatingDecision",
-      displayName: "gatingDecision",
-      pluralDisplayName: "gatingDecision",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "decisionId",
 });
 
-export const linkIdentifiesActor = defineLink({
-  apiName: "identifiesActor",
+export const objPipelineSegment = defineObject({
+  apiName: "PipelineSegment",
+  displayName: "Pipeline Segment",
+  pluralDisplayName: "Pipeline Segments",
+  description: "Declaration of a midstream pipeline segment (trunk pipeline, storage terminal, or inter-terminal flow) covered by this actor.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    segmentType: str(),
+    capacityBblPerDay: dbl(),
+    coverageLevel: str(),
+    declaredTimestamp: ts(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const linkActorManifestHasDidDocument = defineLink({
+  apiName: "actorManifestHasDidDocument",
   one: {
     object: objActorManifest,
     metadata: {
@@ -308,48 +297,182 @@ export const linkIdentifiesActor = defineLink({
   toMany: {
     object: objDidDocument,
     metadata: {
-      apiName: "identifiedBy",
-      displayName: "identifiedBy",
-      pluralDisplayName: "identifiedBy",
+      apiName: "manifestRecord",
+      displayName: "manifestRecord",
+      pluralDisplayName: "manifestRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "manifestId",
+  manyForeignKeyProperty: "entityId",
 });
 
-export const linkCoversSegment = defineLink({
-  apiName: "coversSegment",
+export const linkDidDocumentIssuedAttestation = defineLink({
+  apiName: "didDocumentIssuedAttestation",
   one: {
     object: objDidDocument,
     metadata: {
-      apiName: "coveredSegments",
-      displayName: "coveredSegments",
-      pluralDisplayName: "coveredSegments",
+      apiName: "attestationRecords",
+      displayName: "attestationRecords",
+      pluralDisplayName: "attestationRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttestationRecord,
+    metadata: {
+      apiName: "issuerDocument",
+      displayName: "issuerDocument",
+      pluralDisplayName: "issuerDocument",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkGateDecisionEvaluatedAttestations = defineLink({
+  apiName: "gateDecisionEvaluatedAttestations",
+  one: {
+    object: objGateDecision,
+    metadata: {
+      apiName: "evaluatedAttestations",
+      displayName: "evaluatedAttestations",
+      pluralDisplayName: "evaluatedAttestations",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objAttestationRecord,
+    metadata: {
+      apiName: "decisionRecord",
+      displayName: "decisionRecord",
+      pluralDisplayName: "decisionRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCellPlanGeneratedFromManifest = defineLink({
+  apiName: "cellPlanGeneratedFromManifest",
+  one: {
+    object: objCellPlan,
+    metadata: {
+      apiName: "sourceManifests",
+      displayName: "sourceManifests",
+      pluralDisplayName: "sourceManifests",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "planRecord",
+      displayName: "planRecord",
+      pluralDisplayName: "planRecord",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkActorManifestDeclaresSegment = defineLink({
+  apiName: "actorManifestDeclaresSegment",
+  one: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "declaredSegments",
+      displayName: "declaredSegments",
+      pluralDisplayName: "declaredSegments",
       visibility: "NORMAL",
     },
   },
   toMany: {
     object: objPipelineSegment,
     metadata: {
-      apiName: "coveredBy",
-      displayName: "coveredBy",
-      pluralDisplayName: "coveredBy",
+      apiName: "manifestRecord",
+      displayName: "manifestRecord",
+      pluralDisplayName: "manifestRecord",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "didId",
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "oilMidstreamGovernanceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "oilMidstreamGovernanceGovernedRecords",
+      displayName: "oilMidstreamGovernanceGovernedRecords",
+      pluralDisplayName: "oilMidstreamGovernanceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "oilMidstreamGovernanceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "oilMidstreamGovernanceDomainItems",
+      displayName: "oilMidstreamGovernanceDomainItems",
+      pluralDisplayName: "oilMidstreamGovernanceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objActorManifest,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
+export const actionRegisterDidDocument = defineCreateObjectAction({
+  objectType: objDidDocument,
+  apiName: "register-did-document",
+  displayName: "Register DID Document",
+  description: "Registers a new DID document in the ontology from the .well-known/did.json artifact.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    didValue: reqStr(),
+    verificationMethodCount: reqInt(),
+    documentDigest: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
 });
 
 export const actionSnapshotManifest = defineCreateObjectAction({
   objectType: objActorManifest,
   apiName: "snapshot-manifest",
-  displayName: "Snapshot Manifest",
-  description: "Capture a new snapshot of the actor-manifest.jsonld descriptor for version tracking.",
+  displayName: "Snapshot Actor Manifest",
+  description: "Captures a point-in-time snapshot of the actor-manifest.jsonld descriptor.",
   status: "active",
   parameterConfiguration: {
-    manifestId: reqStr(),
-    actorName: reqStr(),
-    segmentDeclaration: reqStr(),
+    entityId: reqStr(),
+    actorId: reqStr(),
+    manifestDigest: reqStr(),
     manifestSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -363,13 +486,13 @@ export const actionVerifyAttestation = defineCreateObjectAction({
   objectType: objAttestationRecord,
   apiName: "verify-attestation",
   displayName: "Verify Attestation",
-  description: "Cryptographically verify a single attestation record and update its verified status.",
+  description: "Cryptographically verifies a single attestation record and updates its isVerified flag.",
   status: "active",
   parameterConfiguration: {
-    attestationId: reqStr(),
+    entityId: reqStr(),
     attestationType: reqStr(),
     issuerDid: reqStr(),
-    issuedAt: reqTs(),
+    issuedTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -382,13 +505,13 @@ export const actionEvaluateGate = defineCreateObjectAction({
   objectType: objGateDecision,
   apiName: "evaluate-gate",
   displayName: "Evaluate Gate",
-  description: "Run the deny-by-default gate check: count present attestations against the required 7 and record the decision.",
+  description: "Runs the murakumo deny-by-default gate logic and produces a GateDecision record.",
   status: "active",
   parameterConfiguration: {
-    decisionId: reqStr(),
-    requiredAttestationCount: reqInt(),
-    presentAttestationCount: reqInt(),
-    gatePassed: reqBool(),
+    entityId: reqStr(),
+    decisionOutcome: reqStr(),
+    attestationCount: reqInt(),
+    requiredCount: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -401,32 +524,13 @@ export const actionGenerateCellPlan = defineCreateObjectAction({
   objectType: objCellPlan,
   apiName: "generate-cell-plan",
   displayName: "Generate Cell Plan",
-  description: "Produce a cell-plan describing what would be written and where, without executing any writes.",
+  description: "Produces a declarative cell plan describing what would be written if effects were permitted.",
   status: "active",
   parameterConfiguration: {
-    planId: reqStr(),
-    targetNamespace: reqStr(),
-    plannedEffectCount: reqInt(),
-    isExecuted: reqBool(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRegisterDidDocument = defineCreateObjectAction({
-  objectType: objDidDocument,
-  apiName: "register-did-document",
-  displayName: "Register DID Document",
-  description: "Register or update the DID document associated with this actor's identity.",
-  status: "active",
-  parameterConfiguration: {
-    didId: reqStr(),
-    didDocumentSizeBytes: reqInt(),
-    isDnsResolvable: reqBool(),
-    verificationMethodCount: reqInt(),
+    entityId: reqStr(),
+    planDigest: reqStr(),
+    operationCount: reqInt(),
+    generatedTimestamp: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

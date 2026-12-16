@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { DidDocument } from './DidDocument.js';
 import type { GateDecision } from './GateDecision.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,30 +18,28 @@ import type {
 
 export namespace AttestationRecord {
   export type PropertyKeys =
-    | 'attestationId'
     | 'attestationType'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'decisionId'
     | 'egressPermitted'
+    | 'entityId'
     | 'executionMode'
+    | 'expiresTimestamp'
     | 'governanceStatus'
-    | 'issuedAt'
+    | 'issuedTimestamp'
     | 'issuerDid'
     | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly requiredByDecision: $SingleLinkAccessor<GateDecision>;
+    readonly decisionRecord: $SingleLinkAccessor<GateDecision>;
+    readonly issuerDocument: $SingleLinkAccessor<DidDocument>;
   }
 
   export interface Props {
-    /**
-     *   property status: active
-     *
-     *   display name: 'AttestationId'
-     */
-    readonly attestationId: $PropType['string'];
     /**
      *   property status: active
      *
@@ -50,15 +49,15 @@ export namespace AttestationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DecisionId'
+     *   display name: 'CreatedAt'
      */
-    readonly decisionId: $PropType['string'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -68,9 +67,21 @@ export namespace AttestationRecord {
     /**
      *   property status: active
      *
+     *   display name: 'EntityId'
+     */
+    readonly entityId: $PropType['string'];
+    /**
+     *   property status: active
+     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExpiresTimestamp'
+     */
+    readonly expiresTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -80,9 +91,9 @@ export namespace AttestationRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IssuedAt'
+     *   display name: 'IssuedTimestamp'
      */
-    readonly issuedAt: $PropType['timestamp'] | undefined;
+    readonly issuedTimestamp: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -95,6 +106,18 @@ export namespace AttestationRecord {
      *   display name: 'IsVerified'
      */
     readonly isVerified: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -128,16 +151,16 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
   apiName: 'AttestationRecord';
-  primaryKeyApiName: 'attestationId';
+  primaryKeyApiName: 'entityId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
     objectSet: AttestationRecord.ObjectSet;
     props: AttestationRecord.Props;
     linksType: AttestationRecord.Links;
     strictProps: AttestationRecord.StrictProps;
-    requiredProps: 'attestationId';
+    requiredProps: 'entityId';
     apiName: 'AttestationRecord';
-    description: 'A single attestation that must be present for the deny-by-default gate to allow any effect emission.';
+    description: 'One of the seven required attestations that must be present before any gate decision permits effects.';
     displayName: 'Attestation Record';
     icon: {
       type: 'blueprint';
@@ -146,24 +169,19 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      requiredByDecision: $ObjectMetadata.Link<GateDecision, false>;
+      decisionRecord: $ObjectMetadata.Link<GateDecision, false>;
+      issuerDocument: $ObjectMetadata.Link<DidDocument, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'attestationId';
+    primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
-      /**
-       *   property status: active
-       *
-       *   display name: 'AttestationId'
-       */
-      attestationId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,15 +191,15 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DecisionId'
+       *   display name: 'CreatedAt'
        */
-      decisionId: $PropertyDef<'string', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -191,9 +209,21 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EntityId'
+       */
+      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExpiresTimestamp'
+       */
+      expiresTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,9 +233,9 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IssuedAt'
+       *   display name: 'IssuedTimestamp'
        */
-      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      issuedTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -221,6 +251,18 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -233,7 +275,7 @@ export interface AttestationRecord extends $ObjectTypeDefinition {
     };
     rid: 'ri.AttestationRecord';
     status: 'ACTIVE';
-    titleProperty: 'attestationId';
+    titleProperty: 'entityId';
     type: 'object';
     visibility: undefined;
   };
@@ -243,7 +285,7 @@ export const AttestationRecord = {
   type: 'object',
   apiName: 'AttestationRecord',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'attestationId',
+  primaryKeyApiName: 'entityId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
     rid: 'ri.AttestationRecord',

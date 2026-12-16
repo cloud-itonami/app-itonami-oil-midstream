@@ -11,20 +11,26 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace registerDidDocument {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    didDocumentSizeBytes: {
-      displayName: 'DidDocumentSizeBytes';
+    didValue: {
+      displayName: 'DidValue';
       multiplicity: false;
       nullable: false;
-      type: 'integer';
+      type: 'string';
     };
-    didId: {
-      displayName: 'DidId';
+    documentDigest: {
+      displayName: 'DocumentDigest';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -34,6 +40,12 @@ export namespace registerDidDocument {
       multiplicity: false;
       nullable: false;
       type: 'boolean';
+    };
+    entityId: {
+      displayName: 'EntityId';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
     };
     executionMode: {
       displayName: 'ExecutionMode';
@@ -47,23 +59,29 @@ export namespace registerDidDocument {
       nullable: false;
       type: 'string';
     };
-    isDnsResolvable: {
-      displayName: 'IsDnsResolvable';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'boolean';
     };
-    manifestId: {
-      displayName: 'ManifestId';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
-    publishedAt: {
-      displayName: 'PublishedAt';
+    registeredTimestamp: {
+      displayName: 'RegisteredTimestamp';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -86,26 +104,32 @@ export namespace registerDidDocument {
   };
 
   /**
-   * Register or update the DID document associated with this actor's identity.
+   * Registers a new DID document in the ontology from the .well-known/did.json artifact.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly didDocumentSizeBytes: ActionParam.PrimitiveType<'integer'>;
+    readonly didValue: ActionParam.PrimitiveType<'string'>;
 
-    readonly didId: ActionParam.PrimitiveType<'string'>;
+    readonly documentDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
+
+    readonly entityId: ActionParam.PrimitiveType<'string'>;
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isDnsResolvable: ActionParam.PrimitiveType<'boolean'>;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly manifestId?: ActionParam.PrimitiveType<'string'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly publishedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly registeredTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace registerDidDocument {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Register or update the DID document associated with this actor's identity.
+     * Registers a new DID document in the ontology from the .well-known/did.json artifact.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: registerDidDocument.Params,
@@ -132,21 +156,24 @@ export namespace registerDidDocument {
 }
 
 /**
- * Register or update the DID document associated with this actor's identity.
+ * Registers a new DID document in the ontology from the .well-known/did.json artifact.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"integer">} didDocumentSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} didId
+ * @param {ActionParam.PrimitiveType<"string">} didValue
+ * @param {ActionParam.PrimitiveType<"string">} documentDigest
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
+ * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isDnsResolvable
- * @param {ActionParam.PrimitiveType<"string">} [manifestId]
- * @param {ActionParam.PrimitiveType<"timestamp">} [publishedAt]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [registeredTimestamp]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"integer">} verificationMethodCount
@@ -154,7 +181,7 @@ export namespace registerDidDocument {
 export interface registerDidDocument extends ActionDefinition<registerDidDocument.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'registerDidDocument';
-    description: "Register or update the DID document associated with this actor's identity.";
+    description: 'Registers a new DID document in the ontology from the .well-known/did.json artifact.';
     displayName: 'Register DID Document';
     modifiedEntities: {
       DidDocument: {
